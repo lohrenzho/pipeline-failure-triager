@@ -1,5 +1,9 @@
 # Runs the triager whenever a watched workflow fails, and posts the result
 # to this run's job summary (the "Summary" page of the run in the Actions tab).
+#
+# You can also run it by hand: Actions > Triage failed runs > Run workflow.
+# Leave "run_id" empty to triage the newest failed "Demo CI" run, or paste the
+# ID of any failed run (the number at the end of the run's URL).
 name: Triage failed runs
 
 on:
@@ -7,6 +11,12 @@ on:
     # The workflow names (the `name:` line at the top of each file) to watch.
     workflows: ["Demo CI"]
     types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Failed run ID to triage (leave empty for the newest failed Demo CI run)"
+        required: false
+        type: string
 
 # Read-only: enough to download the failed run's logs. Writing the job
 # summary needs no extra permission.
@@ -16,7 +26,8 @@ permissions:
 
 jobs:
   triage:
-    if: github.event.workflow_run.conclusion == 'failure'
+    # Automatic runs only triage failures; manual runs always go ahead.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure'
     runs-on: ubuntu-latest
     steps:
       # Checks out your default branch, never the code from the failed run.
@@ -32,8 +43,23 @@ jobs:
       - name: Download the failed run's logs
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
+          EVENT_RUN_ID: ${{ github.event.workflow_run.id }}
+          INPUT_RUN_ID: ${{ inputs.run_id }}
         run: |
+          # Automatic run: the run that just failed. Manual run: the ID you
+          # typed, or else the newest failed "Demo CI" run.
+          RUN_ID="${EVENT_RUN_ID:-$INPUT_RUN_ID}"
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Demo CI" \
+              --status failure --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          fi
+          case "$RUN_ID" in
+            ''|*[!0-9]*)
+              echo "::error::No failed run to triage. Run Demo CI first, or give a run ID (numbers only)."
+              exit 1 ;;
+          esac
+          echo "Triaging run $RUN_ID"
+
           # --log-failed returns only the steps that failed.
           gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log-failed > failed.log || true
           if [ ! -s failed.log ]; then
@@ -41,16 +67,18 @@ jobs:
           fi
           echo "Downloaded $(wc -l < failed.log) log lines."
 
+          # Kept in files, not pasted into the script, to avoid script injection.
+          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json workflowName --jq .workflowName > run_name.txt
+          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json url --jq .url > run_url.txt
+
       - name: Triage with Claude
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
-          RUN_URL: ${{ github.event.workflow_run.html_url }}
         run: |
           {
-            echo "## Triage: $WORKFLOW_NAME failed"
+            echo "## Triage: $(cat run_name.txt) failed"
             echo ""
-            echo "Failed run: $RUN_URL"
+            echo "Failed run: $(cat run_url.txt)"
             echo ""
             if [ -z "$ANTHROPIC_API_KEY" ]; then
               echo "The ANTHROPIC_API_KEY repository secret isn't set, so the triager didn't run."

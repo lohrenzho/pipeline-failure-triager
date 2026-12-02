@@ -71,6 +71,8 @@ The workflows are already in `.github/workflows/`, so GitHub picks them up. The 
 2. Go to the **Actions** tab, pick **Demo CI** and press **Run workflow**. It fails on purpose.
 3. A moment later a **Triage failed runs** run starts. Open it, and the triage is on its **Summary** page.
 
+If the triage doesn't start by itself, run it by hand: **Actions > Triage failed runs > Run workflow**, leave **run_id** empty and press **Run workflow**. It picks up the newest failed Demo CI run. To triage a different failed run, paste its ID (the number at the end of the run's URL).
+
 To watch your real pipelines, add their names to the `workflows:` list in `.github/workflows/triage-failed-runs.yml`, for example `workflows: ["Demo CI", "Build and deploy"]`. The name is the `name:` line at the top of each workflow file.
 
 ### Why the workflow is safe
