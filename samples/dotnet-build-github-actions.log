@@ -1,0 +1,19 @@
+build	Set up job	2026-12-01T16:20:03.1100000Z Current runner version: '2.321.0'
+build	Set up job	2026-12-01T16:20:03.1180000Z Runner Image: ubuntu-24.04
+build	Run actions/setup-dotnet@v4	2026-12-01T16:20:07.4410000Z Installed .NET SDK 8.0.404
+build	Restore	2026-12-01T16:20:09.0210000Z ##[group]Run dotnet restore src/OrdersApi/OrdersApi.csproj
+build	Restore	2026-12-01T16:20:11.8820000Z   Determining projects to restore...
+build	Restore	2026-12-01T16:20:14.2030000Z   Restored /home/runner/work/orders/orders/src/OrdersApi/OrdersApi.csproj (in 2.11 sec).
+build	Build	2026-12-01T16:20:14.5010000Z ##[group]Run dotnet build src/OrdersApi/OrdersApi.csproj --configuration Release --no-restore
+build	Build	2026-12-01T16:20:15.1020000Z MSBuild version 17.11.9+a69bbaaf5 for .NET
+build	Build	2026-12-01T16:20:19.7720000Z /home/runner/work/orders/orders/src/OrdersApi/Services/OrderCache.cs(3,17): error CS0234: The type or namespace name 'Extensions' does not exist in the namespace 'Microsoft' (are you missing an assembly reference?) [/home/runner/work/orders/orders/src/OrdersApi/OrdersApi.csproj]
+build	Build	2026-12-01T16:20:19.7730000Z /home/runner/work/orders/orders/src/OrdersApi/Services/OrderCache.cs(11,26): error CS0246: The type or namespace name 'IDistributedCache' could not be found (are you missing a using directive or an assembly reference?) [/home/runner/work/orders/orders/src/OrdersApi/OrdersApi.csproj]
+build	Build	2026-12-01T16:20:19.7740000Z /home/runner/work/orders/orders/src/OrdersApi/Services/OrderCache.cs(14,33): error CS0246: The type or namespace name 'IDistributedCache' could not be found (are you missing a using directive or an assembly reference?) [/home/runner/work/orders/orders/src/OrdersApi/OrdersApi.csproj]
+build	Build	2026-12-01T16:20:19.9910000Z
+build	Build	2026-12-01T16:20:19.9920000Z Build FAILED.
+build	Build	2026-12-01T16:20:19.9930000Z
+build	Build	2026-12-01T16:20:19.9940000Z     0 Warning(s)
+build	Build	2026-12-01T16:20:19.9950000Z     3 Error(s)
+build	Build	2026-12-01T16:20:19.9960000Z
+build	Build	2026-12-01T16:20:19.9970000Z Time Elapsed 00:00:05.41
+build	Build	2026-12-01T16:20:20.0410000Z ##[error]Process completed with exit code 1.

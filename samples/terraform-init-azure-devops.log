@@ -1,0 +1,19 @@
+2026-12-01T14:02:11.4821930Z ##[section]Starting: Terraform init
+2026-12-01T14:02:11.4830112Z ==============================================================================
+2026-12-01T14:02:11.4830410Z Task         : Terraform
+2026-12-01T14:02:11.4830655Z Description  : Execute terraform commands to manage resources on AzureRM
+2026-12-01T14:02:11.4830901Z Version      : 4.241.11
+2026-12-01T14:02:11.4831180Z ==============================================================================
+2026-12-01T14:02:12.0915532Z [command]/opt/hostedtoolcache/terraform/1.9.8/x64/terraform init -backend-config=storage_account_name=sttfstatezhotech01 -backend-config=container_name=tfstate -backend-config=key=dev/network.tfstate -backend-config=resource_group_name=rg-tfstate-dev
+2026-12-01T14:02:12.1740021Z Initializing the backend...
+2026-12-01T14:02:14.9021845Z ╷
+2026-12-01T14:02:14.9022541Z │ Error: Failed to get existing workspaces: containers.Client#ListBlobs: Failure responding to request: StatusCode=403 -- Original Error: autorest/azure: Service returned an error. Status=403 Code="AuthorizationPermissionMismatch" Message="This request is not authorized to perform this operation using this permission.\nRequestId:7c1e4a2b-501e-0042-1b3d-44c1a8000000\nTime:2026-12-01T14:02:14.8763213Z"
+2026-12-01T14:02:14.9023109Z │
+2026-12-01T14:02:14.9023402Z │
+2026-12-01T14:02:14.9023655Z ╵
+2026-12-01T14:02:14.9024011Z
+2026-12-01T14:02:14.9361203Z ##[error]Error: The process '/opt/hostedtoolcache/terraform/1.9.8/x64/terraform' failed with exit code 1
+2026-12-01T14:02:14.9382150Z ##[section]Finishing: Terraform init
+2026-12-01T14:02:14.9401733Z ##[section]Starting: Terraform plan
+2026-12-01T14:02:14.9402011Z ##[warning]Skipping step due to condition evaluation: succeeded()
+2026-12-01T14:02:14.9402278Z ##[section]Finishing: Terraform plan

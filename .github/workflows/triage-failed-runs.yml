@@ -1,0 +1,60 @@
+# Runs the triager whenever a watched workflow fails, and posts the result
+# to this run's job summary (the "Summary" page of the run in the Actions tab).
+name: Triage failed runs
+
+on:
+  workflow_run:
+    # The workflow names (the `name:` line at the top of each file) to watch.
+    workflows: ["Demo CI"]
+    types: [completed]
+
+# Read-only: enough to download the failed run's logs. Writing the job
+# summary needs no extra permission.
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  triage:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      # Checks out your default branch, never the code from the failed run.
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the triager
+        run: pip install -r requirements.txt
+
+      - name: Download the failed run's logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          # --log-failed returns only the steps that failed.
+          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log-failed > failed.log || true
+          if [ ! -s failed.log ]; then
+            gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log > failed.log
+          fi
+          echo "Downloaded $(wc -l < failed.log) log lines."
+
+      - name: Triage with Claude
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          {
+            echo "## Triage: $WORKFLOW_NAME failed"
+            echo ""
+            echo "Failed run: $RUN_URL"
+            echo ""
+            if [ -z "$ANTHROPIC_API_KEY" ]; then
+              echo "The ANTHROPIC_API_KEY repository secret isn't set, so the triager didn't run."
+            else
+              python triage.py failed.log
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

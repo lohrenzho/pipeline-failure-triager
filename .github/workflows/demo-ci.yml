@@ -1,0 +1,27 @@
+# A tiny workflow that fails on purpose, so you can watch the triager work.
+# Run it from the Actions tab
+# ("Demo CI" > "Run workflow").
+name: Demo CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # This fails: app/requirements.txt doesn't exist in the repo.
+      - name: Install dependencies
+        run: pip install -r app/requirements.txt
+
+      - name: Run tests
+        run: python -m pytest

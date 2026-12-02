@@ -1,0 +1,71 @@
+# OPTIONAL: Azure DevOps version of the triager.
+#
+# This is a complete example pipeline. To use it in your own pipeline, copy the
+# "Triage" job below into it and set dependsOn to your build job's name.
+# It needs a secret pipeline variable named ANTHROPIC_API_KEY
+# (Pipelines > your pipeline > Edit > Variables > "Keep this value secret").
+
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+jobs:
+  - job: Build
+    steps:
+      # This fails on purpose, like the GitHub demo, so you can see a triage.
+      - script: pip install -r app/requirements.txt
+        displayName: Install dependencies
+
+  - job: Triage
+    dependsOn: Build
+    condition: failed()   # only runs when Build failed
+    steps:
+      - checkout: self
+
+      - task: UsePythonVersion@0
+        inputs:
+          versionSpec: "3.12"
+
+      - script: pip install -r requirements.txt
+        displayName: Install the triager
+
+      - script: |
+          python3 - <<'EOF'
+          # Download the logs of the failed tasks in this build, read-only.
+          import json, os, urllib.request
+
+          base = f"{os.environ['COLLECTION_URI']}{os.environ['PROJECT']}/_apis/build/builds/{os.environ['BUILD_ID']}"
+          headers = {"Authorization": f"Bearer {os.environ['SYSTEM_ACCESSTOKEN']}"}
+
+          def get(url):
+              with urllib.request.urlopen(urllib.request.Request(url, headers=headers)) as r:
+                  return r.read().decode("utf-8", errors="replace")
+
+          timeline = json.loads(get(f"{base}/timeline?api-version=7.1"))
+          failed = [r for r in timeline["records"] if r.get("result") == "failed" and r.get("log")]
+          with open("failed.log", "w") as out:
+              for record in failed:
+                  out.write(f"===== {record['type']}: {record['name']} =====\n")
+                  out.write(get(f"{base}/logs/{record['log']['id']}?api-version=7.1") + "\n")
+          print(f"Saved logs of {len(failed)} failed records.")
+          EOF
+        displayName: Download the failed logs
+        env:
+          SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+          COLLECTION_URI: $(System.CollectionUri)
+          PROJECT: $(System.TeamProject)
+          BUILD_ID: $(Build.BuildId)
+
+      - script: |
+          {
+            echo "## Triage: build $(Build.BuildNumber) failed"
+            echo ""
+            python triage.py failed.log
+          } > triage.md
+          cat triage.md
+          echo "##vso[task.uploadsummary]$(System.DefaultWorkingDirectory)/triage.md"
+        displayName: Triage with Claude
+        env:
+          ANTHROPIC_API_KEY: $(ANTHROPIC_API_KEY)

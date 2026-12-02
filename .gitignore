@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+*.egg-info/
+build/
+dist/
+
+# Secrets and local settings: never commit these
+.env
+.env.*
+
+# Logs you triage locally (the samples/ folder is kept)
+*.log
+!samples/*.log
+failed.log
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

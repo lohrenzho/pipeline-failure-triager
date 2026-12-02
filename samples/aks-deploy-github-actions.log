@@ -1,0 +1,24 @@
+deploy	Azure login	2026-12-01T18:41:02.3300000Z Login successful.
+deploy	Set AKS context	2026-12-01T18:41:06.1200000Z ##[group]Run azure/aks-set-context@v4
+deploy	Set AKS context	2026-12-01T18:41:09.8800000Z Merged "aks-zhotech-dev" as current context in /home/runner/work/_temp/kubeconfig_1733078469
+deploy	Deploy manifests	2026-12-01T18:41:10.4100000Z ##[group]Run kubectl apply -f k8s/ -n orders
+deploy	Deploy manifests	2026-12-01T18:41:11.9200000Z deployment.apps/orders-api configured
+deploy	Deploy manifests	2026-12-01T18:41:12.0100000Z service/orders-api unchanged
+deploy	Wait for rollout	2026-12-01T18:41:12.3300000Z ##[group]Run kubectl rollout status deployment/orders-api -n orders --timeout=180s
+deploy	Wait for rollout	2026-12-01T18:41:12.6100000Z Waiting for deployment "orders-api" rollout to finish: 0 of 2 updated replicas are available...
+deploy	Wait for rollout	2026-12-01T18:44:12.6800000Z error: timed out waiting for the condition
+deploy	Wait for rollout	2026-12-01T18:44:12.7100000Z ##[error]Process completed with exit code 1.
+deploy	Debug on failure	2026-12-01T18:44:13.0200000Z ##[group]Run kubectl get pods -n orders -l app=orders-api
+deploy	Debug on failure	2026-12-01T18:44:13.6400000Z NAME                          READY   STATUS             RESTARTS   AGE
+deploy	Debug on failure	2026-12-01T18:44:13.6410000Z orders-api-7f9c6d8b5d-4xk2p   0/1     ImagePullBackOff   0          3m1s
+deploy	Debug on failure	2026-12-01T18:44:13.6420000Z orders-api-7f9c6d8b5d-qm7tz   0/1     ImagePullBackOff   0          3m1s
+deploy	Debug on failure	2026-12-01T18:44:13.6430000Z orders-api-5b8d4c7f9-hw2lr    1/1     Running            0          2d4h
+deploy	Debug on failure	2026-12-01T18:44:14.2100000Z Events:
+deploy	Debug on failure	2026-12-01T18:44:14.2110000Z   Type     Reason     Age                From               Message
+deploy	Debug on failure	2026-12-01T18:44:14.2120000Z   ----     ------     ----               ----               -------
+deploy	Debug on failure	2026-12-01T18:44:14.2130000Z   Normal   Scheduled  3m1s               default-scheduler  Successfully assigned orders/orders-api-7f9c6d8b5d-4xk2p to aks-system-28341207-vmss000001
+deploy	Debug on failure	2026-12-01T18:44:14.2140000Z   Normal   Pulling    93s (x4 over 3m)   kubelet            Pulling image "acrzhotechdev.azurecr.io/orders-api:1.4.2"
+deploy	Debug on failure	2026-12-01T18:44:14.2150000Z   Warning  Failed     93s (x4 over 3m)   kubelet            Failed to pull image "acrzhotechdev.azurecr.io/orders-api:1.4.2": failed to pull and unpack image "acrzhotechdev.azurecr.io/orders-api:1.4.2": failed to resolve reference "acrzhotechdev.azurecr.io/orders-api:1.4.2": failed to authorize: failed to fetch anonymous token: unexpected status from GET request to https://acrzhotechdev.azurecr.io/oauth2/token?scope=repository%3Aorders-api%3Apull&service=acrzhotechdev.azurecr.io: 401 Unauthorized
+deploy	Debug on failure	2026-12-01T18:44:14.2160000Z   Warning  Failed     93s (x4 over 3m)   kubelet            Error: ErrImagePull
+deploy	Debug on failure	2026-12-01T18:44:14.2170000Z   Normal   BackOff    7s (x11 over 3m)   kubelet            Back-off pulling image "acrzhotechdev.azurecr.io/orders-api:1.4.2"
+deploy	Debug on failure	2026-12-01T18:44:14.2180000Z   Warning  Failed     7s (x11 over 3m)   kubelet            Error: ImagePullBackOff
